@@ -61,7 +61,5 @@ module "IAM_S3" {
 
 module "S3" {
   source = "./Module/S3"
-
-  depends_on = [module.IAM_S3]
 }
 
