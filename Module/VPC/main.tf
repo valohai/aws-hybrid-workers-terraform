@@ -12,16 +12,11 @@ resource "aws_vpc" "valohai-vpc" {
   }
 }
 
-locals {
-  az_count    = length(data.aws_availability_zones.available.names)
-  subnet_bits = ceil(log(local.az_count, 2))
-}
-
 # Subnet per availability zone
 resource "aws_subnet" "valohai_subnets" {
-  count                   = local.az_count
+  count                   = length(data.aws_availability_zones.available.names)
   vpc_id                  = aws_vpc.valohai-vpc.id
-  cidr_block              = cidrsubnet(aws_vpc.valohai-vpc.cidr_block, local.subnet_bits, count.index)
+  cidr_block              = cidrsubnet(aws_vpc.valohai-vpc.cidr_block, 4, count.index)
   availability_zone       = data.aws_availability_zones.available.names[count.index]
   map_public_ip_on_launch = true
 
