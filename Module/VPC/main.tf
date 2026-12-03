@@ -8,8 +8,7 @@ resource "aws_vpc" "valohai-vpc" {
   enable_dns_hostnames = true
 
   tags = {
-    Name    = "valohai-vpc",
-    valohai = 1
+    Name    = "valohai-vpc"
   }
 }
 
@@ -17,13 +16,12 @@ resource "aws_vpc" "valohai-vpc" {
 resource "aws_subnet" "valohai_subnets" {
   count                   = length(data.aws_availability_zones.available.names)
   vpc_id                  = aws_vpc.valohai-vpc.id
-  cidr_block              = "10.0.${16 * count.index}.0/20"
+  cidr_block              = cidrsubnet(aws_vpc.valohai-vpc.cidr_block, 4, count.index)
   availability_zone       = data.aws_availability_zones.available.names[count.index]
   map_public_ip_on_launch = true
 
   tags = {
     Name    = "valohai-subnet-${1 + count.index}",
-    valohai = 1
   }
 }
 
@@ -31,18 +29,12 @@ resource "aws_subnet" "valohai_subnets" {
 resource "aws_internet_gateway" "valohai-igw" {
   vpc_id = aws_vpc.valohai-vpc.id
   tags = {
-    "Name"  = "valohai-igw",
-    valohai = 1
+    "Name"  = "valohai-igw"
   }
 }
 
-# RouteTable
-data "aws_route_table" "valohai-rt" {
-  vpc_id = aws_vpc.valohai-vpc.id
-}
-
 resource "aws_route" "route" {
-  route_table_id         = data.aws_route_table.valohai-rt.id
+  route_table_id         = aws_vpc.valohai-vpc.main_route_table_id
   destination_cidr_block = "0.0.0.0/0"
   gateway_id             = aws_internet_gateway.valohai-igw.id
 }
@@ -61,8 +53,7 @@ resource "aws_security_group" "valohai-sg-workers" {
   }
 
   tags = {
-    Name    = "valohai-sg-workers",
-    valohai = 1
+    Name    = "valohai-sg-workers"
   }
 }
 
@@ -103,7 +94,6 @@ resource "aws_security_group" "valohai-sg-queue" {
   }
 
   tags = {
-    Name    = "valohai-sg-queue",
-    valohai = 1
+    Name    = "valohai-sg-queue"
   }
 }
