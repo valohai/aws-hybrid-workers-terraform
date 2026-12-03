@@ -33,13 +33,8 @@ resource "aws_internet_gateway" "valohai-igw" {
   }
 }
 
-# RouteTable
-data "aws_route_table" "valohai-rt" {
-  vpc_id = aws_vpc.valohai-vpc.id
-}
-
 resource "aws_route" "route" {
-  route_table_id         = data.aws_route_table.valohai-rt.id
+  route_table_id         = aws_vpc.valohai-vpc.main_route_table_id
   destination_cidr_block = "0.0.0.0/0"
   gateway_id             = aws_internet_gateway.valohai-igw.id
 }
